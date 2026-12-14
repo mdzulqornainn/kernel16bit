@@ -5,20 +5,14 @@
 
 /* main() WAJIB jadi fungsi pertama karena link pakai ld86 -d */
 int main() {
-    char buf[MAX_INPUT];
-
     clearScreen();
     makeInterrupt21();
+    fillMap();                 /* tandai sektor reserved di filesystem map */
 
-    printString("Selamat datang di OS Milestone 1!\r\n");
+    printString("Selamat datang di OS Milestone 2!\r\n");
 
-    while (true) {
-        printString("> ");
-        interrupt(0x21, 0x1, (int) buf, 0, 0);   /* readString lewat syscall */
-        printString("Kamu mengetik: ");
-        interrupt(0x21, 0x0, (int) buf, 0, 0);   /* printString lewat syscall */
-        printString("\r\n");
-    }
+    shell();                   /* shell ada di shell.c */
+    while (true);
 }
 
 /* Dipanggil dari _interrupt21ServiceRoutine di kernel.asm */
@@ -29,6 +23,18 @@ void handleInterrupt21(int AX, int BX, int CX, int DX) {
             break;
         case 0x1:
             readString((char *) BX);
+            break;
+        case 0x2:
+            readSector((byte *) BX, CX);
+            break;
+        case 0x3:
+            writeSector((byte *) BX, CX);
+            break;
+        case 0x4:
+            read((struct file_metadata *) BX, (enum fs_retcode *) CX);
+            break;
+        case 0x5:
+            write((struct file_metadata *) BX, (enum fs_retcode *) CX);
             break;
         default:
             printString("Invalid interrupt\r\n");

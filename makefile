@@ -15,8 +15,10 @@ stdlib: prepare
 
 kernel: prepare stdlib
 	bcc -ansi -c -o out/kernel.o src/c/kernel.c
+	bcc -ansi -c -o out/fs.o src/c/fs.c
+	bcc -ansi -c -o out/shell.o src/c/shell.c
 	nasm -f as86 src/asm/kernel.asm -o out/kernel_asm.o
-	ld86 -o out/kernel -d out/kernel.o out/kernel_asm.o out/std_lib.o
+	ld86 -o out/kernel -d out/kernel.o out/kernel_asm.o out/std_lib.o out/fs.o out/shell.o
 	dd if=out/kernel of=out/system.img bs=512 conv=notrunc seek=1
 
 build: diskimage bootloader kernel

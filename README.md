@@ -1,4 +1,4 @@
-# Milestone 1 — Sistem Operasi 16-bit
+# Sistem Operasi 16-bit (Milestone 1 + 2)
 
 Sistem operasi 16-bit sederhana yang berjalan di emulator **Bochs**. Fitur:
 
@@ -137,4 +137,51 @@ Log lengkap Bochs ada di `out/bochsout.txt`.
 ```bash
 git tag v.1.0.0
 git push origin v.1.0.0
+```
+
+
+---
+
+# Milestone 2 — Filesystem + Shell
+
+Tambahan di milestone ini:
+
+- `src/c/filesystem.h` — struktur data filesystem (map, node, sector, `file_metadata`, `fs_retcode`)
+- `src/c/fs.c` — syscall `readSector`, `writeSector`, `fillMap`, `read`, `write`
+- `src/c/shell.c` — shell (`OS@IF2230:/path/$`), `printCWD`, dan utility `cd`, `ls`, `mkdir`, `cat`, `cp`, `mv`
+- `INT 0x21`: `AX=2` readSector, `AX=3` writeSector, `AX=4` read, `AX=5` write
+
+## Layout disk
+
+| Sektor | Isi |
+|--------|-----|
+| 0 | Bootloader |
+| 1 - 15 | Kernel (maks 15 sektor = 7680 byte) |
+| 16 - 255 | Data file |
+| 0x100 (256) | Filesystem map |
+| 0x101 - 0x102 | Filesystem node (64 entri x 16 byte) |
+| 0x103 | Filesystem sector (32 entri x 16 byte) |
+
+## Perintah shell
+
+| Perintah | Contoh |
+|----------|--------|
+| `cd` | `cd folder1`, `cd ..`, `cd /` |
+| `ls` | `ls`, `ls folder1` |
+| `mkdir` | `mkdir baru` |
+| `cat` | `cat file1` |
+| `cp` | `cp file1 salinan` |
+| `mv` | `mv a b`, `mv a folder`, `mv a /b`, `mv a ../b`, `mv a folder/b` |
+
+## Batasan
+
+- Nama maksimal 13 karakter, maksimal 64 node, 32 file, 8192 byte per file.
+- Ukuran file dibulatkan ke kelipatan 512 byte (sesuai spesifikasi).
+- Ukuran kernel saat ini 6916 byte dari batas 7680 byte. Cek dengan `ls -l out/kernel` setelah build.
+
+## Pengumpulan Milestone 2
+
+```bash
+git tag v.2.0.0
+git push origin v.2.0.0
 ```
