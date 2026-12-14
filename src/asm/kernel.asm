@@ -8,6 +8,7 @@ extern _handleInterrupt21
 _putInMemory:
     push bp
     mov bp, sp
+    push si
     push ds
     mov ax, [bp+4]      ; segment
     mov si, [bp+6]      ; address
@@ -15,6 +16,7 @@ _putInMemory:
     mov ds, ax
     mov [si], cl
     pop ds
+    pop si
     pop bp
     ret
 
@@ -22,6 +24,8 @@ _putInMemory:
 _interrupt:
     push bp
     mov bp, sp
+    push si             ; bcc mengharapkan SI/DI tidak berubah
+    push di
     mov ax, [bp+4]      ; nomor interrupt
     push ds
     mov bx, cs
@@ -36,12 +40,15 @@ _interrupt:
 intr:
     int 0x00            ; diganti saat runtime
     mov ah, 0           ; return AL saja
+    pop di
+    pop si
     pop bp
     ret
 
 ; void makeInterrupt21() - pasang handler INT 0x21 di interrupt vector table
 _makeInterrupt21:
     mov dx, _interrupt21ServiceRoutine
+    push si
     push ds
     mov ax, 0
     mov ds, ax
@@ -50,6 +57,7 @@ _makeInterrupt21:
     mov [si+2], ax      ; segment
     mov [si], dx        ; offset
     pop ds
+    pop si
     ret
 
 _interrupt21ServiceRoutine:

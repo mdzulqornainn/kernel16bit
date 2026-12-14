@@ -24,11 +24,14 @@ kernel: prepare stdlib
 build: diskimage bootloader kernel
 
 run:
-	bochs -f src/config/if2230.config -q
+	bochs -f src/config/if2230.config -q -rc src/config/bochsrc.dbg
 
 build-run: build run
+
+test: build
+	python3 tests/run_test.py all
 
 clean:
 	rm -rf out
 
-.PHONY: all prepare diskimage bootloader stdlib kernel build run build-run clean
+.PHONY: all prepare diskimage bootloader stdlib kernel build run build-run clean test
